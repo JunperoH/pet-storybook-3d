@@ -1,0 +1,49 @@
+{
+  "name": "栗子",
+  "leftEar": "drop",
+  "rightEar": "drop",
+  "tilt": 17,
+  "headScale": 1.01,
+  "faceWidth": 0.95,
+  "muzzleLength": 0.78,
+  "eyeSize": 1.2,
+  "earScale": 1.19,
+  "crestHeight": 0.79,
+  "bodyWidth": 0.92,
+  "tailLength": 1,
+  "palette": {
+    "coat": "#3e3028",
+    "light": "#564844",
+    "shadow": "#251d1b",
+    "ear": "#2c2220",
+    "earLight": "#4c4341",
+    "brow": "#d38a39",
+    "crest": "#ffe1a8",
+    "blaze": "#ffdfa3",
+    "iris": "#995328",
+    "nose": "#382827",
+    "muzzle": "#ffe0ad",
+    "bib": "#ffdfa2",
+    "leftSock": "#ffe0a6",
+    "rightSock": "#ffe0a6",
+    "tailTip": "#ffe3ad",
+    "collar": "#337967"
+  },
+  "marks": [],
+  "artBoxes": {
+    "body": [
+      0.502,
+      0,
+      0.498,
+      1
+    ],
+    "face": [
+      0,
+      0,
+      0.5,
+      0.775
+    ]
+  },
+  "leftSockHeight": 1.63,
+  "rightSockHeight": 1.72
+}

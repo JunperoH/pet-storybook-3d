@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>绘本角色定妆</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#3a261c;background:#faf6eb;font:15px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1810px;margin:auto;padding:0 clamp(12px,3vw,48px);display:flex;flex-direction:column;height:100dvh;min-height:510px}
+header,footer,nav,.title,.switch{display:flex;align-items:center;gap:8px}
+header,footer{justify-content:space-between;flex-wrap:wrap;padding:18px 0;gap:12px}
+.title{gap:12px;min-width:0}.title svg{width:37px;fill:#b14524;flex-shrink:0}
+h1{font:700 26px/1.3 'Songti SC',SimSun,serif;margin:0;max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small,.hint{font-size:13px;color:#796454}
+button{border:none;line-height:1.15;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;color:#4d3628;border-radius:9px;background:#f5eddb;padding:10px 15px;touch-action:manipulation}
+button:hover{box-shadow:inset 0 0 0 1px #8b673a}button:focus-visible,canvas:focus-visible{outline:2px solid #216663;outline-offset:-3px}
+nav{background:#ede5d7;padding:4px;gap:2px;border-radius:13px}
+nav button{background:transparent}
+nav [aria-pressed=true]{background:#38281e;color:#fff4dc}
+#save{color:#fff8ed;background:#b44421}
+#views{display:flex;flex:1;min-height:0;gap:15px}
+section{position:relative;flex:1;min-width:0;min-height:0;border-radius:22px;overflow:hidden;background:#fdba04}
+#model,#art{position:absolute;inset:0;width:100%;height:100%;display:block}
+#model{touch-action:none;cursor:grab}#model:active{cursor:grabbing}#art{object-fit:contain;cursor:zoom-in}
+.tag,.glass,.hint{position:absolute;font-weight:600;padding:8px 13px;border-radius:10px;background:#fff4cfde}
+.tag,.hint{pointer-events:none}.tag{top:16px;left:16px}.glass{right:16px;top:16px}.hint{bottom:14px;left:16px;background:transparent;padding:0;color:#663513;font-weight:500}
+footer{justify-content:center;gap:clamp(8px,3vw,50px)}[hidden]{display:none!important}
+dialog{border:none;border-radius:16px;max-width:96vw;padding:0;background:#fbbb06}dialog::backdrop{background:#26170bd4}dialog img{max-height:88dvh;max-width:94vw;display:block}dialog button{position:absolute;top:12px;right:12px}
+@media(max-width:900px){header,footer{padding:10px 0}.title small{display:none}button{padding:9px 11px;font-size:13px}#views{gap:10px}footer{gap:8px}}
+@media(max-width:700px) and (orientation:portrait){#views{flex-direction:column}main{min-height:655px}header nav{order:3;width:100%}header nav button{flex:1}.hint{display:none}.tag,.glass{top:10px;padding:6px 10px;font-size:12px}.tag{left:10px}.glass{right:10px}section{border-radius:15px}h1{max-width:55vw}footer{gap:4px}footer button{font-size:12px;padding:8px 10px}}
+@media(max-height:510px) and (orientation:landscape){main{min-height:315px}button{padding:5px 8px;font-size:12px}header,footer{padding:6px 0}.hint{display:none}.tag,.glass{font-size:12px;top:8px;padding:5px 8px}}
+</style>
+<main>
+<header>
+<div class="title"><svg viewBox="0 0 42 42" aria-hidden="true"><g transform="rotate(-13 21 21)"><ellipse cx="7" cy="18" rx="4.4" ry="6"/><ellipse cx="16" cy="10" rx="4.6" ry="6.6"/><ellipse cx="27" cy="10" rx="4.5" ry="6.6"/><ellipse cx="35" cy="18" rx="4.3" ry="6"/><path d="M9 27Q15 16 21 17Q28 17 34 29Q38 41 24 36Q21 35 18 36Q2 41 9 27Z"/></g></svg>
+<h1></h1><small>绘本角色定妆</small></div>
+<nav id="layout" aria-label="画面"><button data-v="both">原画对照</button><button data-v="single">只看模型</button></nav>
+<button id="save">保存 PNG</button>
+</header>
+<div id="views">
+<section><canvas id="model" tabindex="0" aria-label="旋转角色，方向键调整视角"></canvas><div class="tag">三维模型</div><button class="glass" id="reset">复位</button><div class="hint">拖动旋转　·　滚轮缩放</div></section>
+<section id="board"><canvas id="art" aria-label="角色原画"></canvas><div class="tag">原画</div><button class="glass" id="expand">查看全稿</button></section>
+</div>
+<footer>
+<nav id="angle" aria-label="视角"><button data-v="0">正面</button><button data-v="40">斜侧</button><button data-v="90">侧面</button><button data-v="180">背面</button></nav>
+<nav id="framing" aria-label="取景"><button data-v="body">全身</button><button data-v="face">头像</button></nav>
+<nav id="style" aria-label="表面"><button data-v="print">彩绘</button><button data-v="clay">素模</button></nav>
+</footer>
+</main>
+<dialog><img id="sheet" data-art="@@ART@@" alt="完整原画"><button id="close">关闭</button></dialog>
+<script type="application/json" id="profile">@@PROFILE@@</script>
+<script type="importmap">@@MAP@@</script>
+<script type="module">import 'pet/view.js'</script>
+</html>

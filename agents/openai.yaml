@@ -1,0 +1,4 @@
+interface:
+  display_name: "宠物绘本与 3D 定妆"
+  short_description: "从宠物照片提炼个体特征，绘制暖色绘本原画，再做可旋转的风格化三维角色"
+  default_prompt: "请用 $pet-storybook-3d 把我的宠物照片画成暖色绘本原画，再做成可旋转、能与原画对照的 3D 角色。"
