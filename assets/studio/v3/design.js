@@ -63,15 +63,7 @@ export function createDesign(figure,headParts,geo,headBone=null,chestBone=null){
         sculpt(o,i,v,c,a)
         if(o.parent.name==='眼窝与眉弓')accent(o,i,v,c,a)
         finish(o,i,v,c,a,head,x,y,z)
-        if(head){
-          v.applyMatrix4(headParts.matrixWorld)
-          // The seated drawing opens vertically at the crown, with a
-          // smaller change below the eyes. Keep the whiskers on the jaw.
-          if(a===0){
-            const height=v.y-headParts.position.y
-            v.y+=height*(.079+.034*smooth(height,.08,1.01))+.029*smooth(height,-.32,.36)
-          }
-        }
+        if(head)v.applyMatrix4(headParts.matrixWorld)
         v.toArray(pos,j)
         ink[k]=c.r;ink[k+1]=c.g;ink[k+2]=c.b;ink[k+3]=c.a
       }
@@ -121,5 +113,5 @@ export function createDesign(figure,headParts,geo,headBone=null,chestBone=null){
       normal.array.set(baseNormals);normal.needsUpdate=true;relit=false
     }
   }
-  return {apply,edition,pigment,count}
+  return {apply,edition,pigment,count,headStart:split}
 }

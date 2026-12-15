@@ -2,6 +2,7 @@ import {pet} from './profile.js'
 import * as T from 'three'
 import {makeBody} from './body.js'
 import {makeHead} from './head.js'
+import {bindBrush} from './v3/brush.js'
 
 // Bind the pose once. Cameras orbit the same sculpture without moving the facial features.
 export function assemble(){
@@ -17,8 +18,8 @@ export function assemble(){
     }
     piece.geometry.computeVertexNormals()
   })
-  head.position.set(.16,3.718,.43)
-  head.rotation.set(-.063,-.163,-pet.tilt*Math.PI/180,'ZXY')
+  head.position.set(.18,4.04,.43)
+  head.rotation.set(-.063,-.060,-pet.tilt*Math.PI/180,'ZXY')
   if(!pet.palette.collar)body.getObjectByName('朱红项圈').traverse(o=>{if(o.isMesh)o.visible=false})
   figure.add(body,head)
   figure.updateMatrixWorld(true)
@@ -88,6 +89,7 @@ export function compileModel(root){
   g.setAttribute('position',new T.BufferAttribute(pos,3))
   g.setAttribute('normal',new T.BufferAttribute(norm,3))
   g.setAttribute('ink',new T.BufferAttribute(ink,4))
+  bindBrush(g,pieces)
   g.computeBoundingBox(); g.computeBoundingSphere()
   return g
 }

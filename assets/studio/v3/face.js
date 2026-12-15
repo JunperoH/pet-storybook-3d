@@ -76,8 +76,18 @@ function eye(o,i,p,c,k,side,quarter,profile) {
   p.z+=.007+.011*lead+.018*turn-.23*turn*u
   p.y+=.011+.014*lead+.008*turn+.065*v-.064*u
   if(k===2)wash(c,63,41,25,.57*ease(-v,-.04,.09))
-  if(k===4)wash(c,255,244,216)
-  if(k===3)wash(c,255,237,204)
+  if(k===4) {
+    wash(c,255,244,216)
+    page(p,side,-.013*quarter,.012*quarter)
+  }
+  if(k===3){
+    // Reveal a crescent at the inner corner of the far eye. Keep both
+    // edges of the sclera in place where they meet iris and socket.
+    const rim=Math.sin(Math.floor(i/56)*Math.PI/10)
+    const inner=Math.max(0,-Math.cos((i%56)*Math.PI/28))
+    const lower=1-ease(Math.sin((i%56)*Math.PI/28),.03,.59)
+    page(p,side,.062*far*inner*rim*lower,-.022*far*rim*lower)
+  }
   if(k<2) {
     // Broad amber upper lid and a darker, tapering line underneath.
     const t=Math.floor(i/14)/25
@@ -86,8 +96,8 @@ function eye(o,i,p,c,k,side,quarter,profile) {
     p.x+=sign*.024*ease(t,.55,1)
     p.z+=.015*arc
     if(k===0) {
-      page(p,side,-.123*far*ease(t,.12,.82),.032*far*arc)
-      comb(p,side,i,farArch,far)
+      page(p,side,-.034*far*ease(t,.12,.82),.032*far*arc)
+      comb(p,side,i,farArch,.38*far)
       page(p,side,.024*lead*ease(t,.58,1),.043*lead*ease(t,.58,1))
       wash(c,187,91,18,.66)
     } else {
@@ -123,6 +133,16 @@ export function sculptFace(o,i,p,c,view) {
   const x=Math.abs(p.x),sign=Math.sign(p.x),near=sign===side
   if(group==='眼窝与眉弓') {
     eye(o,i,p,c,k,side,quarter,profile)
+    // Carry eye, lid and brow as one unit along the arc of the skull.
+    p.x+=sign*(angle===0?-.031:.022)
+    if(angle===0)p.y-=sign*.019
+    if(k>=7){
+      // Leave a slim dark gap between each copper brow and its lid.
+      p.x-=.115*(p.x-sign*.34)
+      p.y-=.065+.068*quarter
+      p.z+=.037+.026*quarter
+    }
+    p.z+=angle===0?.019:-.008
     return
   }
   const whisker=group==='左侧'||group==='右侧'
@@ -130,7 +150,7 @@ export function sculptFace(o,i,p,c,view) {
     // Flatten the crown and taper the lower nose. The philtrum is anchored
     // just above the tongue's curling path, including on the profile drawing.
     const crown=ease(p.y,-.43,-.23)
-    p.x*=.89+.075*crown
+    p.x*=1.113+.115*crown
     p.y+=.009*crown-.009*ease(x,.04,.17)
     p.z-=.011*ease(p.z,1.39,1.53)
     if(whisker) {
@@ -139,7 +159,16 @@ export function sculptFace(o,i,p,c,view) {
     } else if(k===0)wash(c,137,78,49,.59*crown)
     return
   }
-  if(o.name==='舌尖'||group==='眉间三瓣白斑')return
+  if(group==='眉间三瓣白斑'){
+    // Raise the pale flame up the forehead. Bend its tips back onto
+    // the skull as it narrows, keeping the dark gap over the bridge.
+    const rise=p.y-.20
+    p.x*=.66
+    p.y+=.026+.46*rise
+    p.z+=.008-.111*rise-.873*rise*rise-.032*ease(rise,.21,.27)
+    return
+  }
+  if(o.name==='舌尖')return
   const lips=group==='唇线'
   if(!whisker&&!lips&&group!=='奶油胡须与下巴')return
   const {y,z}=p
@@ -147,7 +176,7 @@ export function sculptFace(o,i,p,c,view) {
   // One displacement for both halves of the jaw, its lining and the lips.
   // Leave the front bite point alone. Take fullness out behind it and sweep
   // the beard back from the chin in the side drawing.
-  p.x*=1-(.082+.042*(angle===0)) * outer-.07*low
+  p.x*=1-(.052+.038*(angle===0)) * outer-.04*low
   p.y+=.036*outer*back+.055*low+.03*profile*back
   p.z-=.033*outer+.032*low
   // Fill the recessed corner of the original, asymmetric upper lip. The
@@ -161,6 +190,13 @@ export function sculptFace(o,i,p,c,view) {
       p.x+=sign*curl*(.026+(near?.104*profile:0))
       p.z+=curl*(.003-(near?.072*profile:0))
       if(!near&&quarter)p.z-=.042*curl
+      if(near&&quarter) {
+        const tip=quarter*ease(x,.045,.246)
+        const end=quarter*ease(x,.16,.238)
+        page(p,side,.195*tip,-.102*tip+.021*end)
+        p.x+=sign*.076*tip
+        p.z+=.064*tip
+      }
     }
     wash(c,158,79,26,.65)
     return
@@ -181,6 +217,13 @@ export function sculptFace(o,i,p,c,view) {
   if(whisker) {
     const t=Math.floor(i/14)/(o.geometry.attributes.position.count/14-1)
     if(k>=5&&k<=8) {
+      // Preserve overlap between neighbouring curls at the jaw hinge.
+      const j=i%14<7?i+7:i-7
+      const pos=o.geometry.attributes.position
+      const spread=(.095+(near&&k===7?.12*quarter:0))*ease(t,.05,.55)
+      p.x+=sign*(x-pos.getX(j))*spread
+      p.y+=(y-pos.getY(j))*spread
+      p.z+=(z-pos.getZ(j))*spread
       // Diverge the ends of the four locks rather than scaling one oval.
       const flick=t*t
       p.x+=sign*[.069,.037,.002,-.026][k-5]*flick
@@ -191,8 +234,6 @@ export function sculptFace(o,i,p,c,view) {
         // On the far side open the fan at the base of the pointed tip.
         if(near)p.x+=sign*.074*quarter*Math.sin(t*Math.PI)
         else {
-          const j=i%14<7?i+7:i-7
-          const pos=o.geometry.attributes.position
           const width=(k===8?.27:.26)*quarter*ease(t,.25,.75)
           p.x+=sign*(x-pos.getX(j))*width
           p.y+=(y-pos.getY(j))*width

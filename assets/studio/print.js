@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {pet} from './profile.js'
 
 // Deliberately work in display-space inks: our targets are the printed palette,
 // independent of lighting environments, exposure controls or screen orientation.
@@ -34,28 +35,33 @@ export function createGPU(canvas,gl,geometry,rig=null,drawing=rig?.correction){
     uniforms:{...shared,...light?.uniforms},depthTest:false,depthWrite:false,
     vertexShader:'void main(){gl_Position=vec4(position.xy,1.,1.);}',
     fragmentShader:textureGLSL+(light?.fragment||`void main(){
-       gl_FragColor=vec4(paper(mix(vec3(.994,.731,.016),vec3(.921,.89,.822),clay)),1.);
+       gl_FragColor=vec4(paper(mix(vec3(.988,.671,.004),vec3(.921,.89,.822),clay)),1.);
     }`)
   }))
   back.renderOrder=-3;back.frustumCulled=false;scene.add(back)
-  const footprint=new T.Mesh(new T.PlaneGeometry(6,5),new T.ShaderMaterial({
+  shared.tailLength={value:pet.tailLength}
+  const footprint=new T.Mesh(new T.PlaneGeometry(7,5),new T.ShaderMaterial({
     uniforms:shared,side:T.DoubleSide,depthWrite:false,transparent:true,forceSinglePass:true,
     vertexShader:'varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:textureGLSL+`
       varying vec2 v;
-      uniform float lift;
+      uniform float lift,tailLength;
       float oval(vec2 p,vec2 wh){return length(p/wh);}
       void main(){
         vec2 p=vec2(v.x,-v.y);
-        float s=oval(p-vec2(.09,-.22),vec2(1.36,1.30));
-        float paws=oval(vec2(abs(p.x)-.43,p.y-.89),vec2(.354,.49))+(p.x>0.?lift:0.);
-        float hocks=oval(vec2(abs(p.x)-1.1,p.y+.07),vec2(.393,.445));
-        float tail=min(oval(p-vec2(.67,-1.62),vec2(.68,.39)),oval(p-vec2(1.41,-1.18),vec2(.7,.40)));
+        float s=oval(p-vec2(.03,-.23),vec2(1.21,1.34));
+        float paws=oval(vec2(abs(p.x)-.25,p.y-.89),vec2(.317,.48))+(p.x>0.?lift:0.);
+        float hocks=oval(vec2(abs(p.x)-.76,p.y+.07),vec2(.374,.445));
+        // Undo the horizontal plume stretch used by finish.js.
+        vec2 q=vec2(p.x-max(0.,p.x-.55)*(1.-1./tailLength),p.y);
+        float tail=min(oval(q-vec2(.72,-1.42),vec2(.82,.62)),
+          oval(mat2(.682,-.731,.731,.682)*(q-vec2(1.73,-.22)),vec2(1.31,.53)));
         float d=min(min(s,paws),min(hocks,tail));
-        float a=.28*(1.-smoothstep(.95,1.05,d))+.23*(1.-smoothstep(.65,.86,d));
+        float rough=d+.11*(noise(p*vec2(14.,41.))-.5)+.09*(hash(floor(gl_FragCoord.xy/paperScale))-.5);
+        float a=.42*(1.-smoothstep(.97,1.04,rough))+.34*(1.-smoothstep(.75,.84,rough));
         a=mix(a,.39*(1.-smoothstep(.26,1.24,d)),clay);
         if(a<.002)discard;
-        gl_FragColor=vec4(paper(mix(vec3(.72,.296,.027),vec3(.405,.310,.26),clay)),a);
+        gl_FragColor=vec4(paper(mix(vec3(.53,.214,.018),vec3(.405,.310,.26),clay)),a);
       }`
   }))
   footprint.rotation.x=-Math.PI/2;footprint.position.y=-.012;scene.add(footprint)
@@ -66,12 +72,12 @@ export function createGPU(canvas,gl,geometry,rig=null,drawing=rig?.correction){
   const material=new T.ShaderMaterial({
     uniforms:shared,side:T.DoubleSide,
     vertexShader:`
-     ${drawing?'varying vec4 coat; uniform int dogVertices;':''}
+     ${drawing?'attribute vec4 brush; attribute vec3 coatPoint; varying vec4 stroke; varying vec4 coat; uniform int dogVertices;':''}
      #include <skinning_pars_vertex>
      attribute vec4 ink; attribute float cavity;
      varying vec4 paint; varying vec3 N; varying float ao;
      void main(){
-       ${drawing?'coat=vec4(position,gl_VertexID<dogVertices?1.:0.);':''}
+       ${drawing?'stroke=brush;coat=vec4(coatPoint,gl_VertexID<dogVertices?1.:0.);':''}
        vec3 transformed=position, objectNormal=normal;
        #include <skinbase_vertex>
        #include <skinnormal_vertex>
@@ -81,7 +87,7 @@ export function createGPU(canvas,gl,geometry,rig=null,drawing=rig?.correction){
      }`,
     fragmentShader:textureGLSL+`
      varying vec4 paint; varying vec3 N; varying float ao;
-     ${drawing?'varying vec4 coat; uniform float edition;':''}
+     ${drawing?'varying vec4 stroke; varying vec4 coat; uniform float edition;':''}
      void main(){
        vec3 n=normalize(N); if(n.z<0.)n=-n;
        float l=dot(n,vec3(-.40,.66,.635));

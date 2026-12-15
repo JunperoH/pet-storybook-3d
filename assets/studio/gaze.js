@@ -9,9 +9,9 @@ export function makeGaze(parent,sign,{mesh,oval,sweep,part,front,gold,sun,ink}) 
   eye.rotation.set(.075, near ? .355 : .266, near ? -.066 : -.025, 'YXZ')
 
   sweep(eye,0xc36826,[
-    [-.155,.047,-.002,0,0],[-.109,.134,.002,.055,.043],
-    [-.015,.157,-.005,.069,.050],[.092,.101,-.009,.079,.045],
-    [.173,-.012,-.025,.057,.034],[.232,-.128,-.054,0,0]
+    [-.155,.047,-.002,0,0],[-.109,.134,.002,.039,.037],
+    [-.015,.157,-.005,.044,.041],[.092,.101,-.009,.046,.036],
+    [.173,-.012,-.025,.033,.026],[.232,-.128,-.054,0,0]
   ],front,true)
   sweep(eye,0xa94e20,[
     [-.126,.058,.014,0,0],[-.065,.126,.022,.031,.024],
@@ -62,8 +62,8 @@ export function makeGaze(parent,sign,{mesh,oval,sweep,part,front,gold,sun,ink}) 
     const outer = Math.max(c,0)**3
     const lower = Math.max(-s,0)*Math.max(0,1+1.4*c)
     const rim = Math.sin(t*Math.PI)
-    const width = .001 + (near ? .053 : .029)*outer + .013*lower
-    const height = .001 + (near ? .014 : .010)*lower + .025*outer
+    const width = (near ? .066 : .050)*outer + .015*lower - .014*Math.max(-c,0)*Math.max(s,0)
+    const height = (near ? .023 : .019)*lower + .026*outer - .016*Math.max(s,0)
     const inset = .069*THREE.MathUtils.smoothstep(t,.4,1)
     return [x+c*(width*rim-inset), y+s*(height*rim-inset)-.011*outer*rim, z-.115*t*t]
   })
@@ -83,7 +83,7 @@ export function makeGaze(parent,sign,{mesh,oval,sweep,part,front,gold,sun,ink}) 
   const horizontal = near ? .335 : -.475, vertical = near ? .465 : .355
   const radius = Math.hypot(horizontal,vertical)
   const [x,y,z]=iris(radius,horizontal/radius,vertical/radius)
-  oval(eye,0xfff4d8,[x,y,z],[.0227,.0227,.012],true)
+  oval(eye,0xfff4d8,[x,y,z],[.0165,.0165,.010],true)
     .rotation.set(-.15,sign*.22,0)
 
   // A single rising flick branches off the continuous, drooping upper lid.
@@ -113,16 +113,16 @@ export function makeGaze(parent,sign,{mesh,oval,sweep,part,front,gold,sun,ink}) 
     [.208,.201,near ? -.018 : -.050,0,0]
   ])
   brow(gold,[
-    [-.145,.364+lift,-.025,0,0],[-.037,.403+lift,-.015,.063,.045],
-    [.084,.380+lift,-.024,.060,.044],[.183,.327,-.039,.037,.033],
-    [.241,.245,-.048,0,0]
+    [-.177,.312+lift,-.020,0,0],[-.046,.393+lift,.012,.052,.038],
+    [.059,.388+lift,-.005,.065,.048],[.158,.337,-.029,.043,.031],
+    [.223,.222,-.056,0,0]
   ])
   brow(near ? 0xffdb91 : sun,[
-    [-.140,.367+lift,.009,0,0],[-.043,.415+lift,.015,.028,.022],
-    [.048,.437+lift,.003,.021,.020],[.124,.427,-.024,0,0]
+    [-.153,.348+lift,.009,0,0],[-.048,.407+lift,.038,.030,.021],
+    [.027,.438+lift,.032,.021,.020],[.110,.459,.021,0,0]
   ])
   brow(near ? 0xffd383 : 0xffbe5d,[
-    [-.064,.408+lift,.003,0,0],[.052,.398+lift,.010,.027,.022],
-    [.157,.343,.009,.020,.018],[.241,.264,-.017,0,0]
+    [-.042,.388+lift,.011,0,0],[.068,.421+lift,.031,.023,.022],
+    [.162,.377,.035,.019,.018],[.239,.317,-.017,0,0]
   ])
 }

@@ -5,10 +5,10 @@ const ear = {
   // Stagger the scallops, letting the long one turn out over the collar.
   1: [[667,284,0],[684,355,29],[658,411,32],[636,451,28],[606,488,20],[581,527,10],[577,563,0]],
   2: [[678,400,29],[659,447,38],[631,493,32],[620,538,23],[624,581,17],[638,619,0]],
-  3: [[708,410,41],[685,466,54],[676,512,48],[671,562,39],[682,611,36],[700,646,20],[736,661,0]],
-  4: [[756,396,39],[741,461,46],[723,517,39],[717,571,28],[735,618,16],[775,640,0]],
-  5: [[793,407,36],[788,457,42],[770,512,36],[768,562,25],[775,601,15],[795,625,0]],
-  6: [[806,368,25],[819,427,41],[815,482,36],[807,533,23],[817,570,13],[833,587,0]],
+  3: [[708,410,41],[685,466,54],[676,512,48],[671,562,44],[682,619,40],[704,663,23],[749,683,0]],
+  4: [[756,396,39],[741,461,46],[723,517,44],[717,571,41],[741,645,30],[802,667,0]],
+  5: [[793,407,36],[788,457,42],[770,512,45],[768,578,39],[784,632,27],[823,643,0]],
+  6: [[806,368,25],[819,427,41],[815,482,44],[812,540,37],[833,595,20],[862,598,0]],
 
   // The narrow copper stem splits below the widest part of the ear.
   7: [[648,212,27],[683,258,21],[716,302,17],[728,345,16],[718,384,14],
@@ -31,11 +31,27 @@ const cheek = {
   4: [[639,221,0],[668,238,10],[686,263,10],[694,292,6],[690,322,0]],
 }
 
+// The far pinna fans out behind the muzzle. Its three lower locks curl
+// back towards the outside of the silhouette. The frame is in hundredths
+// of a skull unit, centred on the skull rather than the page crop.
+const farFrame=[.6192,.3471,-.7044,.2632,-.9368,-.2303,0,0,100]
 const underChin = {
-  3: [[442,370,27],[438,411,35],[433,457,36],[427,497,28],[422,539,21],[415,566,11],[400,581,0]],
-  4: [[469,394,25],[458,440,32],[445,495,30],[446,550,22],[432,585,14],[409,601,0]],
-  5: [[493,396,25],[485,444,31],[466,499,30],[473,564,23],[460,606,15],[437,630,0]],
+  1: [[-75,-46,0],[-90,-27,16],[-86,-7,17],[-82,11,23],[-76,37,21],[-82,63,12],[-105,84,0]],
+  2: [[-80,-29,0],[-98,-4,16],[-103,21,24],[-96,53,23],[-106,82,16],[-132,94,0]],
+  3: [[-90,-29,0],[-109,-4,19],[-125,20,18],[-120,38,21],[-116,65,17],[-128,87,10],[-147,83,0]],
+  4: [[-88,-34,0],[-109,-6,15],[-128,14,13],[-129,34,15],[-129,63,10],[-146,75,0]],
+  5: [[-93,-31,0],[-119,-3,14],[-135,18,12],[-140,36,12],[-139,51,7],[-152,63,0]],
+  6: [[-90,-37,0],[-111,-23,14],[-119,1,12],[-139,15,11],[-148,30,8],[-154,48,0]],
+  7: [[-55,-65,0],[-76,-62,7],[-87,-52,7],[-94,-37,8],[-105,-28,6],
+      [-109,-12,7],[-113,6,7],[-122,19,6],[-124,32,4],[-120,47,0]],
+  8: [[-112,2,0],[-111,16,5],[-107,30,5],[-106,44,4],[-111,58,3],[-120,67,0]],
+  11:[[-76,-57,0],[-105,-33,12],[-124,-27,10],[-131,-12,9],[-129,2,4],[-132,11,0]],
+  12:[[-94,-41,0],[-117,-29,11],[-127,-13,10],[-125,0,8],[-128,11,5],[-137,20,0]],
 }
+// Centre of each curl along the skull's diagonal axis. The broadest part
+// of the original ear is edge-on here. Rotate the ring itself through the
+// fold, retaining an oval cross section even at the edge of the silhouette.
+const curlDepth={1:-.34,2:-.43,3:-.39,4:-.56,5:-.67,6:-.72,7:-.225,8:-.25,11:-.62,12:-.55}
 
 // In profile the foreground ear opens over the nape. Separate the far
 // edge from the side of the neck so the curl still has a return stroke.
@@ -82,8 +98,11 @@ const sideCrest = {
 // In the seated drawing the two ears have different rhythms. On the
 // high side the fan kicks outwards. On the low side it drapes down.
 const highEar = {
-  3: [[1105,143,14],[1098,159,17],[1096,178,15],[1103,197,14],[1100,214,10],[1091,224,6],[1073,227,0]],
-  7: [[1140,74,8],[1122,79,9],[1107,93,7],[1101,109,6],[1101,128,5],
+  2: [[1121,133,12],[1114,160,18],[1111,186,20],[1118,212,17],[1114,239,11],[1097,258,0]],
+  3: [[1105,143,14],[1098,161,18],[1096,183,20],[1105,205,20],[1103,225,14],[1091,237,9],[1070,230,0]],
+  4: [[1096,130,11],[1091,158,18],[1083,180,18],[1093,202,17],[1096,221,12],[1084,237,0]],
+  5: [[1096,131,9],[1085,153,14],[1075,174,14],[1075,191,10],[1081,207,7],[1078,221,0]],
+  7: [[1156,82,0],[1122,79,9],[1107,93,7],[1101,109,6],[1101,128,5],
       [1105,144,5],[1100,163,5],[1090,174,4],[1086,184,3],[1087,196,0]],
   8: [[1101,154,5],[1092,168,5],[1080,178,4],[1076,190,3],[1077,198,2],[1082,206,0]],
   9: [[1133,72,6],[1106,79,7],[1084,84,7],[1069,96,5],[1065,116,0]],
@@ -91,8 +110,11 @@ const highEar = {
   12: [[1099,115,9],[1087,137,12],[1075,159,10],[1068,181,8],[1070,198,6],[1077,212,0]],
 }
 const lowEar = {
-  3: [[1275,184,13],[1266,206,16],[1259,224,14],[1256,242,13],[1259,261,10],[1267,270,6],[1281,274,0]],
-  7: [[1251,110,8],[1264,119,9],[1273,133,7],[1276,150,7],[1274,169,6],
+  2: [[1268,176,11],[1263,200,17],[1252,221,17],[1247,244,14],[1254,267,9],[1266,279,0]],
+  3: [[1275,184,13],[1266,206,18],[1259,226,19],[1258,248,18],[1266,269,15],[1282,280,9],[1298,275,0]],
+  4: [[1286,175,11],[1284,201,18],[1278,224,21],[1276,250,17],[1286,267,10],[1306,265,0]],
+  5: [[1294,176,11],[1298,203,15],[1295,223,16],[1291,243,12],[1300,258,8],[1314,254,0]],
+  7: [[1235,108,0],[1264,119,9],[1273,133,7],[1276,150,7],[1274,169,6],
       [1267,185,5],[1256,201,5],[1251,213,4],[1249,222,2],[1250,230,0]],
   8: [[1262,193,4],[1258,206,5],[1259,224,4],[1265,237,4],[1266,244,3],[1263,255,0]],
   11: [[1291,134,8],[1303,150,10],[1317,165,9],[1328,181,7],[1332,198,5],[1328,214,0]],
@@ -119,9 +141,9 @@ function stroke(rows, u, axis) {
 const portrait=[.604297,.353931,-.713833,.214475,-.935110,-.282080,594,370,246]
 const seated=[.949007,.283472,-.137950,.282592,-.958879,-.026339,1198,145,100]
 const lateral=[-.161957,.062958,-.984787,.345712,-.931095,-.116381,0,0,100]
-function drawSection(p,i,rows,fall,weight,side,frame=portrait,far=false) {
+function drawSection(p,i,rows,fall,weight,side,frame=portrait,depth=null) {
   const [ux,uy,uz,vx,vy,vz,ox,oy,scale]=frame
-  const mirror=frame===seated?1:far?-side:side
+  const mirror=frame===seated?1:depth!==null?-side:side
   const n=fall?16:14, u=Math.floor(i/n)/(fall?6:5)
   const l=Math.max(0,u-.03), r=Math.min(rows.length-1,u+.03)
   const dx=stroke(rows,r,0)-stroke(rows,l,0), dy=stroke(rows,r,1)-stroke(rows,l,1)
@@ -133,6 +155,14 @@ function drawSection(p,i,rows,fall,weight,side,frame=portrait,far=false) {
   p.x+=mirror*weight*(ux*across+vx*down)
   p.y+=weight*(uy*across+vy*down)
   p.z+=weight*(uz*across+vz*down)
+  if(depth!==null) {
+    const center=-.47+(depth+.47)*ramp(u/1.8)
+    const thickness=.75*radius*Math.sin(2*Math.PI*(i%n)/n)/scale
+    const lift=weight*(center+thickness-(.7398*x+.0428*y+.6714*z))
+    p.x+=mirror*.7398*lift
+    p.y+=.0428*lift
+    p.z+=.6714*lift
+  }
 }
 
 // Let a point clear the forehead without translating it across the drawing.
@@ -186,20 +216,25 @@ export function sculptLocks(o,i,p,c,view) {
     if(quarter&&k===0) {
       p.x+=side*(.095*drop-.025)
       p.z-=.17*drop
-      if(side<0){
-        // Bridge between the high ear and the crown on the reverse view.
-        const lift=ramp((p.y-.086)/.33)
-        p.y+=.157*lift
-        p.x-=.085*lift
-      }
+      if(side<0)p.y+=.046*root
     }
     const straight=(side<0?highEar:lowEar)[k]
     if(front && straight) {
       drawSection(p,i,straight,k!==9,.83,side,seated)
+      if(k>=2&&k<=5) {
+        // Round out the undersides of the lower waves while the small
+        // lifted ends remain tapered. Keep this extra depth off the face.
+        const t=Math.floor(i/16)/(straight.length-1)/6
+        p.z+=.052*Math.sin(Math.PI*t)*Math.sin(Math.PI*(i%16)/8)
+      }
       if(k===7)p.z+=.102
     } else if(quarter&&ear[k]) {
-      drawSection(p,i,ear[k],k!==9&&k!==10,.977,side)
+      // With the head cocked, the high ear shows its crown from above.
+      // Let its roots stay bedded in the skull while the ends fan out.
+      const high=side<0 && k>=7
+      drawSection(p,i,ear[k],k!==9&&k!==10,high?.16:.977,side)
       if(k===1)raise(p,side,.106*ramp((p.y+.025)/.26))
+      if(high)p.y-=.017*root
     } else if(profile&&near&&sideEar[k]) {
       drawSection(p,i,sideEar[k],k!==9&&k!==10,.85,side,lateral)
       // Carry the two branches over the pinna when it is edge-on.
@@ -210,12 +245,39 @@ export function sculptLocks(o,i,p,c,view) {
         p.y+=.359302*lift
         p.z-=.129032*lift
       }
-    } else if(far) {
-      if(underChin[k])drawSection(p,i,underChin[k],true,.92,side,portrait,true)
-      if(k===7||k===8) {
-        p.z-=.18*drop
-        p.x-=side*.14*drop
-        ink(c,0xad4917,.08)
+    } else if(far&&underChin[k]) {
+      drawSection(p,i,underChin[k],true,side<0?.90:.60,side,farFrame,curlDepth[k])
+      p.x-=side*.072*drop
+      p.y-=.027*drop
+    }
+    if(k===16||k===17){
+      const t=ramp(i/(o.geometry.attributes.position.count-1))
+      p.x+=side*.084*t
+      p.y+=.078*t
+    }
+    if(k>=9&&k<=15){
+      const tip=1-ramp(i/(o.geometry.attributes.position.count-1)*4)
+      p.x-=side*.082*tip
+      p.y-=.033*tip
+      p.z-=.037*tip
+      if(k===12&&side<0){
+        // Keep the flyaway above the curl instead of crossing its tip.
+        const end=ramp(i/(o.geometry.attributes.position.count-1))
+        p.y+=end*(front?.086:.134)
+        p.x-=side*.032*end
+      }
+    }
+    if(front||quarter) {
+      // Carry a broad S through the mass of the ear, then turn up the
+      // lower locks to expose a second, shorter hook behind the first.
+      const length=ramp((.43-p.y)/1.48)
+      p.x+=side*(.055*Math.sin(3.7*Math.PI*length)*Math.sin(Math.PI*length))
+      if(front)p.x-=side*.093*ramp((Math.abs(p.x)-.66)/.68)
+      if(k>=1&&k<=6){
+        const t=i/(o.geometry.attributes.position.count-1)
+        const curl=ramp((t-.62)/.38)
+        p.x+=side*curl*(k<=2?.087:front?.085:.148)
+        p.y+=curl*curl*(k<=2?.072:front?.079:.135)
       }
     }
   } else if(group.name==='鬓角与面颊') {

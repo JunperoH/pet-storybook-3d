@@ -30,22 +30,51 @@ export function finish(o,i,p,c,angle,head,x,y,z){
       p.z+=.03*(a-1)
     }
     if(k===2){
+      // The iris is a dome sampled in concentric rings. Keep the pupil
+      // registered to its surface even when the socket turns in profile.
+      const ring=Math.ceil(i/56),a=(i-1)%56*Math.PI/28
+      const radius=Math.sin(ring*Math.PI/28)
+      const turn=Math.abs(angle)===44?.216:0
+      const d=Math.hypot(radius*Math.cos(a)+.075+s*Math.sign(angle)*turn,radius*Math.sin(a)-.137-turn)
       set(c,line,.025)
-      wash(c,P.iris,sat((.056-y)*13))
-    }else if(k===3||k===4)set(c,paper,.015)
+      wash(c,P.iris,sat((d-.68)*12)*(.31+.51*sat((.073-y)*6)))
+    }else if(k===3){
+      set(c,paper,.015)
+      wash(c,P.muzzle,.54)
+    }else if(k===4)set(c,paper,.015)
     else if(k===5||k===6)set(c,line,.025)
-    else if(k<2)set(c,k===0?P.light:line,.05)
+    else if(k<2){
+      set(c,k===0?P.shadow:line,.05)
+      if(k===0)wash(c,P.coat,.52)
+    }
     else{
-      set(c,k===7?P.shadow:P.brow,.06)
-      if(k===10)wash(c,paper,.19)
+      set(c,P.brow,.06)
+      wash(c,P.coat,.10)
+      if(k===7)wash(c,P.coat,.64)
+      if(k===10)wash(c,paper,.13)
     }
     markable=false
   }else if(g==='唇线'||g==='肝棕色鼻头'||g==='右侧'&&k===0||g==='左侧'&&k===0){
-    set(c,g==='肝棕色鼻头'&&k===0?P.nose:line,.12)
+    const pad=g==='肝棕色鼻头'&&k===0
+    set(c,pad?P.nose:line,.12)
+    if(pad) {
+      // A single tapered glint follows the upper roll of the nose.
+      const t=(y+.268)+.85*x*x+.03*x
+      wash(c,paper,.27*sat(1.6-Math.abs(t)*77)*sat((z-1.42)*45)*sat((.141-Math.abs(x))*31))
+    }
+    if(g==='唇线'){
+      wash(c,P.nose,.56)
+      wash(c,P.brow,.14+.13*sat(Math.abs(x)*5))
+    }
     markable=false
   }else if(g==='奶油胡须与下巴'||g==='右侧'||g==='左侧'){
     set(c,P.muzzle,.09)
-    if(g==='奶油胡须与下巴'&&k===4)wash(c,P.shadow,.39)
+    const chin=g==='奶油胡须与下巴'&&(k===5||k===7)
+    const tips=g!=='奶油胡须与下巴'&&k>=5&&k<=8
+    const turn=sat((.91-z)*2.2)*sat((-.32-y)*3)
+    wash(c,P.brow,.18*turn+(chin?.19:tips?.11:0))
+    if(chin)wash(c,P.shadow,.16*sat((-.67-y)*4))
+    if(g==='奶油胡须与下巴'&&k===4)wash(c,P.shadow,.16)
   }else if(g==='眉间三瓣白斑')set(c,P.blaze)
   else if(g==='头顶翘毛'){
     set(c,k>=11&&k<=15?P.crest:k<5||k===9||k===10?P.coat:P.light,.07)
@@ -73,6 +102,10 @@ export function finish(o,i,p,c,angle,head,x,y,z){
     set(c,P.shadow,.05);markable=false
   }else set(c,P[base]||P.coat,.23)
 
+  if(!head && o.userData.tint){
+    const [key,amount]=o.userData.tint
+    wash(c,P[key],amount)
+  }
   if(markable)for(const m of marks){
     if(m.region!==region)continue
     const d=((x-m.center[0])/m.radius[0])**2+((y-m.center[1])/m.radius[1])**2+((z-m.center[2])/m.radius[2])**2

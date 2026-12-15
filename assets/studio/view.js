@@ -19,28 +19,50 @@ const graphics=gl?createGPU(canvas,gl,geo,null,correction):createCPU(canvas,geo)
 canvas.dataset.mode=gl?'webgl2':'canvas'
 const camera=new T.OrthographicCamera(-1,1,1,-1,.01,50)
 const rad=Math.PI/180, clamp=T.MathUtils.clamp
-const stations={front:0,quarter:40,side:90,rear:180}
+const stations={front:0,quarter:34,side:90,rear:180}
+const margin=.945
 let yaw=0, pitch=4.6, zoom=1, style='print', focus='body', angle='front'
 let panX=0, panY=0, pending=0
 const subscribers=new Set()
 const update=()=>subscribers.forEach(fn=>fn({angle,zoom,style,focus,yaw:((yaw+540)%360)-180}))
+
+// Measure the corrected silhouette in camera space, including the plume and
+// the tilted crown. Keep the reference framing until a tip would be clipped.
+// Panning and zooming happen afterwards so the user can inspect a detail.
+function fit(close,ratio){
+  const pos=geo.attributes.position.array,m=camera.matrixWorldInverse.elements
+  let left=Infinity,right=-Infinity,low=Infinity,high=-Infinity
+  for(let i=close?3*correction.headStart:0;i<pos.length;i+=3){
+    const x=pos[i],y=pos[i+1],z=pos[i+2]
+    const u=m[0]*x+m[4]*y+m[8]*z+m[12],v=m[1]*x+m[5]*y+m[9]*z+m[13]
+    left=Math.min(left,u);right=Math.max(right,u)
+    low=Math.min(low,v);high=Math.max(high,v)
+  }
+  const wide=pet.faceWidth*pet.headScale*(.65+.35*pet.earScale)
+  const frame=close?Math.max(2.88*pet.headScale,2.98*wide/ratio):Math.max(5.54,4.16/ratio)
+  const height=Math.max(frame,high-low,(right-left)/ratio)
+  const half=height*.5
+  const dx=clamp(0,right-half*ratio,left+half*ratio)
+  const dy=clamp(0,high-half,low+half)
+  const axis=new T.Vector3()
+  camera.position.addScaledVector(axis.setFromMatrixColumn(camera.matrixWorld,0),dx+panX)
+  camera.position.addScaledVector(axis.setFromMatrixColumn(camera.matrixWorld,1),dy+panY)
+  const H=height/(zoom*margin)
+  camera.top=H/2;camera.bottom=-H/2;camera.left=-H*ratio/2;camera.right=H*ratio/2
+  camera.updateProjectionMatrix();camera.updateMatrixWorld(true)
+}
 function picture(w,h){
   if(!w||!h)return
-  const ratio=w/h,close=focus==='face'
-  const wide=Math.max(1,pet.faceWidth*pet.headScale*(.65+.35*pet.earScale))
-  const H=(close?Math.max(3.01*pet.headScale,3.24*wide/ratio):Math.max(6.00,4.92/ratio))/zoom
-  camera.top=H/2;camera.bottom=-H/2;camera.left=-H*ratio/2;camera.right=H*ratio/2
+  const close=focus==='face'
   const y=yaw*rad,p=pitch*rad
-  const origin=close?new T.Vector3(.14,3.82,.51):new T.Vector3(.296,2.485,.06)
+  const origin=close?new T.Vector3(.095,3.78,.5):new T.Vector3(.68,2.36,.06)
   const direction=new T.Vector3(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p))
-  const right=new T.Vector3(Math.cos(y),0,-Math.sin(y))
-  const up=new T.Vector3().crossVectors(direction,right)
-  origin.addScaledVector(right,panX).addScaledVector(up,panY)
   camera.position.copy(origin).addScaledVector(direction,12)
   camera.lookAt(origin)
   if(close)camera.rotateZ(rad*3.5)
-  camera.updateProjectionMatrix();camera.updateMatrixWorld(true)
+  camera.updateMatrixWorld(true)
   correction.apply(camera,true,style==='clay')
+  fit(close,w/h)
   graphics.draw(camera,w,h,style)
 }
 function redraw(){
@@ -55,14 +77,13 @@ function sync(){update();invalidate()}
 function position(name){
   if(!(name in stations))return
   angle=name;yaw=stations[name];pitch=focus==='body'?4.6:1
-  if(focus==='face'&&name==='quarter'){yaw=40;pitch=-9}
+  if(focus==='face'&&name==='quarter')pitch=-9
   panX=panY=0;sync()
 }
 function setZoom(x){if(Number.isFinite(x)){zoom=clamp(x,.65,2.6);sync()}}
 function setFocus(f){
   focus=f==='face'?'face':'body';zoom=1;panX=panY=0
-  if(focus==='face'){angle='quarter';yaw=40;pitch=-9;sync()}
-  else position('front')
+  position(focus==='face'?'quarter':'front')
 }
 function orbit(deg,elev){
   yaw=((yaw+deg)%360+360)%360; pitch=clamp(pitch+elev,-32,74)
@@ -129,7 +150,7 @@ function compare(){
   if(!sheet.naturalWidth||!art.clientWidth)return
   const [x,y,w,h]=pet.artBoxes[focus],W=sheet.naturalWidth,H=sheet.naturalHeight
   art.width=Math.round(art.clientWidth*1.7);art.height=Math.round(art.clientHeight*1.7)
-  const size=Math.min(art.width/(w*W),art.height/(h*H))*.985
+  const size=Math.min(art.width/(w*W),art.height/(h*H))*margin
   const ctx=art.getContext('2d')
   ctx.drawImage(sheet,x*W,y*H,w*W,h*H,(art.width-size*w*W)/2,(art.height-size*h*H)/2,size*w*W,size*h*H)
 }

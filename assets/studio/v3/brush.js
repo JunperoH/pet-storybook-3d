@@ -1,3 +1,5 @@
+import {BufferAttribute} from 'three'
+
 // Four strokes on the existing brow rig. Each drawing specifies the start,
 // the two cubic controls on each edge and a common tip in the portrait plane.
 // Width tapers independently on the two sides, like a loaded brush lifting.
@@ -51,21 +53,79 @@ export function accent(o,i,p,c,view){
   c.a=.055
 }
 
-// A coarse scumble plus fine broken strokes, anchored to the fur in bind
-// space. Lights, paper, hands and the deep eye ink retain their own palette.
+// Follow the actual sweep of each curl, including the part around the back.
+// The width coordinate is continuous across the last triangle of a ring.
+// Volumes without a guide get a softer grain, while eyes and trim stay clear.
+export function bindBrush(g,pieces){
+  const data=new Float32Array(4*g.attributes.position.count)
+  let start=0
+  for(const o of pieces){
+    const group=o.parent.name,k=o.parent.children.indexOf(o)
+    const n=o.geometry.attributes.position.count,first=start
+    start+=n
+    if(group==='眼窝与眉弓'&&k<7||group==='唇线'||group==='肝棕色鼻头'||
+       (group==='左侧'||group==='右侧')&&k===0||
+       (group.startsWith('前肢')||group.startsWith('后肢'))&&n===125)continue
+    // Body lock, ear fall and guided head sweep have different end caps.
+    const body=n===19*16+2,ear=(n-1)%(6*16)===0,head=n%(5*14)===14
+    const sides=body||ear?16:head?14:0
+    const seed=(first*.618033989)%1
+    // w=-1 is fabric, 0 skips trim, 1/2 identify volume/lock, 3/4 add chin shade.
+    const kind=group==='朱红项圈'?-1:(sides?2:1)+(group.startsWith('颌下')?2:0)
+    for(let j=0;j<n;j++){
+      const i=(first+j)*4
+      data[i+2]=seed
+      data[i+3]=kind
+      if(!sides)continue
+      const a=2*Math.PI*(j-(body?1:0))/sides
+      const pole=(body&&j===0)||((body||ear)&&j===n-1)
+      data[i]=pole?0:body?Math.sin(a):Math.cos(a)
+      const row=body?Math.ceil(j/sides):Math.floor(j/sides)
+      data[i+1]=row/(body?20:ear?(n-1)/sides:n/sides-1)
+    }
+  }
+  g.setAttribute('brush',new BufferAttribute(data,4))
+  // The live position is blended between views. Keep grain on the same
+  // point of the coat during that blend, even on volumes without a guide.
+  g.setAttribute('coatPoint',g.attributes.position.clone())
+}
+
+// Scumble and dry-brush marks are attached to the sculpture, so their
+// direction turns with the ear, wrist or tail instead of the viewport.
 export const pigment=`
-  if(edition>0.5 && clay<0.5 && coat.w>0.5){
+  if(edition>0.5 && clay<0.5 && coat.w>0.5 && stroke.w<-.5){
+    float dye=noise(vec2(coat.x+.46*coat.z,coat.y)*86.)-.5;
+    outInk=mix(base*.80,base+vec3(.061,.072,.081),smoothstep(.09,.62,tone+dye*.15))+.084*dye;
+  }else if(edition>0.5 && clay<0.5 && coat.w>0.5 && stroke.w>0.5){
     vec3 q=coat.xyz;
-    vec2 fibre=vec2(q.x+.42*q.z,q.y-.27*q.x-.22*q.z);
-    vec2 crossGrain=vec2(q.z-.61*q.y,q.x+.36*q.y);
-    float body=noise(fibre*vec2(13.,9.))-.5;
-    float tooth=noise(crossGrain*vec2(83.,124.)+body*2.)-.5;
-    float brush=noise(fibre*vec2(202.,145.)-tooth*1.5)-.5;
-    float warmth=smoothstep(.30,.70,base.r)*(1.-milk);
-    float density=(.029*body+.047*tooth+.053*brush);
-    outInk+=vec3(1.,.89,.77)*density*(.65+.55*warmth);
-    outInk+=warmth*vec3(.004,-.004,-.012);
-    outInk-=warmth*vec3(.048,.053,.024)*smoothstep(.29,.47,tooth+.2*body);
-    outInk-=milk*vec3(.021,.063,.071)*smoothstep(.29,.45,brush-.4*body);
+    float seed=stroke.z;
+    float lock=1.-mod(floor(stroke.w+.5),2.);
+    vec2 surface=vec2(q.x+.71*q.z,q.y-.17*q.x-.25*q.z);
+    vec2 uv=mix(surface,stroke.xy*vec2(.16,1.),lock)+seed*11.;
+    float swash=noise(uv*vec2(19.,6.))-.5;
+    float grit=noise(surface*97.)-.5;
+    float fibre=noise(uv*vec2(78.,10.)+swash*.7+grit*.35)-.5;
+    float bristle=noise(uv*vec2(147.,16.)+grit*.57+swash*.48)-.5;
+    float drag=fibre+.56*grit+.57*swash+.45*bristle;
+    float edge=abs(stroke.x);
+    float rim=lock*smoothstep(.54,.88,edge+.45*drag);
+    float shade=clamp(.42*ao+.30*rim+.33*(1.-smoothstep(.02,.45,tone+drag*.5))
+                 +.46*smoothstep(.19,.46,drag),0.,1.);
+    // Lay ochre underneath ivory, then pull a few cream bristles across it.
+    float cream=smoothstep(.74,.94,base.r)*smoothstep(.54,.79,base.g)*smoothstep(.42,.59,base.b);
+    float umber=shade+step(2.5,stroke.w)*(.25+.36*smoothstep(2.9,3.42,q.y));
+    outInk-=cream*vec3(.170,.253,.265)*umber;
+    outInk-=cream*vec3(.000,.026,.042);
+    outInk+=cream*vec3(.053,.099,.118)*smoothstep(.15,.51,-drag);
+    // Dark, low-chroma coats pick up cool, broken glints along the bends.
+    float dark=(1.-smoothstep(.34,.58,base.r))*(1.-smoothstep(.1,.22,abs(base.r-base.b)));
+    float glint=lock*smoothstep(.33,.73,.53-edge+.86*drag+.32*seed)*
+                smoothstep(.17,.73,tone+.43*swash+.25*seed)*(1.-.64*ao);
+    float slate=smoothstep(.22,.32,base.r);
+    outInk+=dark*(vec3(.063,.086,.102)*glint-vec3(.072,.077,.081)*shade
+             +vec3(.036,.021,.008)-slate*vec3(.035,.056,.091)*(1.-.81*glint));
+    outInk+=vec3(1.,.83,.62)*(.046*swash+.076*grit+.046*fibre+.083*bristle);
+    // Flecks of the underprint show where individual bristles skip.
+    outInk+=dark*vec3(.114,.068,.027)*smoothstep(.33,.57,grit-bristle*.45);
   }
 `
